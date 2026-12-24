@@ -1,0 +1,39 @@
+name: Surveillance Lawoke
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  surveillance:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Recuperer les publications YouTube
+        uses: actions/checkout@v4
+
+      - name: Installer Python et yt-dlp
+        run: |
+          python -m pip install --upgrade yt-dlp requests
+
+      - name: Surveiller les publications Lawoke
+        run: |
+          python - <<'PY'
+          import yt_dlp
+
+          url = "https://www.youtube.com/@lawoke/posts"
+
+          options = {
+              "extract_flat": True,
+              "quiet": True,
+              "playlistend": 10
+          }
+
+          with yt_dlp.YoutubeDL(options) as ydl:
+              data = ydl.extract_info(url, download=False)
+
+          print("Publications récupérées :")
+          for entry in data.get("entries", []):
+              print(entry.get("url") or entry.get("id"))
+          PY
